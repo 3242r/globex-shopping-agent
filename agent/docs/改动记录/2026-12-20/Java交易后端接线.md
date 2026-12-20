@@ -1,0 +1,15 @@
+# Java交易后端接线
+
+需求：将Java交易服务与Python购物Agent连接，整理为可上传的独立仓库。
+
+实现：新增JavaTradeStore HTTP端口；Agent工具及HTTP确认共享Java确认资源。Java持久化完整确认快照、地址与金额，事务内核验并扣库存/锁券。签名买家身份映射到服务端Java令牌，启动校验实际身份。优惠券页面经FastAPI代理Java接口。
+
+沿用原幂等：request_dedup以buyer_id+request_key为主键，同键异参拒绝；确认单行锁及trade_order.confirmation_id唯一键避免重复批准。用户明确要求不增加购买意图/Lua订单去重，新增试验已全部撤回，V3迁移和类均不交付。原有领券Lua不变。不同确认单是否属于同一业务请求仍须调用方保持稳定请求标识。
+
+验证：Java31项、Python11项、前端256项及构建通过；真实HTTP与实际业务工具冒烟通过，Python订单表为0行。Harness874项确定性契约通过，真实模型冒烟因缺少LLM_API_KEY未执行，完整冒烟不算通过。最终复核见仓库verification目录。
+
+阶段失败：初次HTTP报价缺stock已修复；工厂可选query用例为空导致11项契约失败，修复为安全属性探测后874项通过。撤回后jar被演示进程占用导致clean失败，停止本项目18083服务后干净重建。原始报告留在本机verification/harness-runs，不改写历史证据。
+
+启用：运行根目录setup.py生成独立开发凭据，按README启动。回滚：停止新服务，保留数据库；已有Java迁移不擅自删除数据。可显式TRADE_BACKEND=sqlite使用兼容模式，不能在故障期间自动切换双写。
+
+源码版本：随本次Git初始提交记录；无真实模型性能或生产收益结论。

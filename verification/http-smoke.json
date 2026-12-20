@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "real_http": true,
+  "python_business_tools": true,
+  "real_model": false,
+  "real_payment": false,
+  "cases": [
+    "signed_identity",
+    "reject_no_write",
+    "coupon_outbox",
+    "tool_prepare",
+    "wrong_hash",
+    "concurrent_approval",
+    "buyer_isolation",
+    "cancel_inventory_coupon_release",
+    "payment_replay_current_state",
+    "python_no_trade_double_write"
+  ],
+  "python_trade_table_rows": {
+    "orders": 0,
+    "order_items": 0
+  }
+}

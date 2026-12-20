@@ -1,0 +1,39 @@
+server:
+  address: 127.0.0.1
+  port: ${GLOBEX_JAVA_PORT:18081}
+spring:
+  datasource:
+    url: ${GLOBEX_DATABASE_URL:jdbc:mysql://127.0.0.1:13316/globex?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC}
+    username: ${GLOBEX_DB_USER:globex}
+    password: ${GLOBEX_DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: 12
+  data:
+    redis:
+      host: ${GLOBEX_REDIS_HOST:127.0.0.1}
+      port: ${GLOBEX_REDIS_PORT:16389}
+      timeout: 2s
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+  flyway:
+    enabled: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+app:
+  admin-token: ${GLOBEX_ADMIN_TOKEN:}
+  alice-token: ${GLOBEX_ALICE_TOKEN:}
+  bob-token: ${GLOBEX_BOB_TOKEN:}
+  event-transport: ${GLOBEX_EVENT_TRANSPORT:local}
+  rocket-nameserver: ${GLOBEX_ROCKET_NAMESERVER:127.0.0.1:19876}
+  reservation-enabled: ${GLOBEX_RESERVATION_ENABLED:true}
+  jobs-enabled: ${GLOBEX_JOBS_ENABLED:true}
+  demo-payments-enabled: ${GLOBEX_DEMO_PAYMENTS_ENABLED:false}
+  confirmation-ttl-seconds: 300
+  order-ttl-seconds: 900

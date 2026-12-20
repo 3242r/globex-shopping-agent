@@ -1,0 +1,12 @@
+{
+  "servers": [
+    {
+      "name": "logistics",
+      "url": "http://127.0.0.1:18080/mcp",
+      "tools": ["quote_shipping"],
+      "read_only_tools": ["quote_shipping"],
+      "headers_from_env": {},
+      "timeout_seconds": 20
+    }
+  ]
+}

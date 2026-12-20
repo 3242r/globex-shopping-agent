@@ -1,0 +1,62 @@
+name: globex-shopping-java
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: globex
+      MYSQL_USER: globex
+      MYSQL_PASSWORD: ${GLOBEX_DB_PASSWORD:?Run scripts/setup.ps1 first}
+      MYSQL_ROOT_PASSWORD: ${GLOBEX_ROOT_PASSWORD:?Run scripts/setup.ps1 first}
+      TZ: UTC
+    ports: ["127.0.0.1:13326:3306"]
+    volumes: ["mysql_data:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "128mb", "--maxmemory-policy", "noeviction"]
+    ports: ["127.0.0.1:16491:6379"]
+    volumes: ["redis_data:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 2s
+      retries: 30
+  namesrv:
+    image: apache/rocketmq:5.3.2
+    profiles: ["rocketmq"]
+    command: sh mqnamesrv
+    environment:
+      JAVA_OPT_EXT: -Xms128m -Xmx128m
+    ports: ["127.0.0.1:19876:9876"]
+  broker:
+    image: apache/rocketmq:5.3.2
+    profiles: ["rocketmq"]
+    depends_on:
+      namesrv:
+        condition: service_started
+      broker-init:
+        condition: service_completed_successfully
+    command: sh mqbroker -n namesrv:9876 -c /home/rocketmq/broker.conf
+    environment:
+      JAVA_OPT_EXT: -Xms256m -Xmx256m
+    ports: ["127.0.0.1:10911:10911"]
+    volumes: ["./deploy/broker.conf:/home/rocketmq/broker.conf:ro", "broker_data:/home/rocketmq/store"]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/10911'"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  broker-init:
+    image: apache/rocketmq:5.3.2
+    profiles: ["rocketmq"]
+    user: "0:0"
+    entrypoint: ["chown", "3000:3000", "/home/rocketmq/store"]
+    volumes: ["broker_data:/home/rocketmq/store"]
+volumes:
+  mysql_data:
+  redis_data:
+  broker_data:

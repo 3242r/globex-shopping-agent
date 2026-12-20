@@ -1,0 +1,57 @@
+{
+  "java_testcontainers": {
+    "tests": 31,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "python_java_boundary": {
+    "passed": 11
+  },
+  "frontend": {
+    "passed": 256,
+    "files": 20,
+    "build": "PASS"
+  },
+  "http_smoke": {
+    "status": "PASS",
+    "real_http": true,
+    "python_business_tools": true,
+    "real_model": false,
+    "real_payment": false,
+    "cases": [
+      "signed_identity",
+      "reject_no_write",
+      "coupon_outbox",
+      "tool_prepare",
+      "wrong_hash",
+      "concurrent_approval",
+      "buyer_isolation",
+      "cancel_inventory_coupon_release",
+      "payment_replay_current_state",
+      "python_no_trade_double_write"
+    ],
+    "python_trade_table_rows": {
+      "orders": 0,
+      "order_items": 0
+    }
+  },
+  "idempotency": "original request_dedup + confirmation locking + unique confirmation_id + transaction; purchase-intent Lua experiment reverted",
+  "github_upload": "not_yet_uploaded",
+  "harness": {
+    "status": "failed",
+    "error": "model_credentials_missing",
+    "contracts": {
+      "tests": 874,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "missing_test_modules": [],
+      "passed": true,
+      "passed_count": 874,
+      "elapsed_ms": 59475.042688998656
+    },
+    "real_model_executed": false
+  }
+}
